@@ -1,42 +1,36 @@
-# M.A.P.A. Afiliados — MVP 0.1
+# M.A.P.A. Afiliados
 
-## O que já funciona
-- Cadastro e edição de produtos.
-- Pontuação M.A.P.A. ponderada de 0 a 100.
-- Ranking automático e classificação de prioridade.
-- Registro de observações de concorrência (link, views, gancho, formato e comentários).
-- Gerador inicial de roteiros por produto, objetivo e formato.
-- Métricas de vídeos e comissões registradas no cadastro.
-- Exportação CSV e backup/importação JSON.
-- Modo local funcional no navegador.
-- Arquivo SQL inicial para Supabase.
+Painel web privado para análise de oportunidades de produtos afiliados.
 
-## Como abrir
-1. Extraia o ZIP.
-2. Abra `index.html` em um navegador moderno.
-3. Cadastre os produtos e use as abas.
+## Acesso e configuração
 
-Os dados locais ficam no armazenamento do navegador. Faça backups em `Dados e conexão`.
+1. Abra o endereço publicado na Vercel.
+2. Na tela inicial, informe a Project URL e a chave pública (Publishable/anon) do Supabase.
+3. Entre com um usuário criado previamente em Supabase Authentication.
+4. O painel carrega somente após autenticação.
 
-## Banco de dados Supabase
-1. Crie um projeto Supabase.
-2. Execute `supabase_schema.sql` no SQL Editor.
-3. Configure autenticação e políticas RLS seguras.
-4. Insira a Project URL e a chave pública anon/publishable na tela `Dados e conexão`.
+A URL e a chave pública ficam salvas no armazenamento local do navegador para facilitar os próximos acessos naquele dispositivo. Em outro dispositivo, informe os mesmos dados de conexão e entre com sua conta.
 
-**Importante:** a conexão Supabase desta versão é um esqueleto inicial de leitura/sincronização e requer ajuste do esquema de autenticação/RLS para produção. Não use service_role no navegador. A persistência de escrita em nuvem e sincronização multiusuário ainda precisam ser concluídas e testadas.
+**Nunca use a chave Secret ou service_role no navegador.** Não habilite cadastro público sem revisar as políticas de segurança.
 
-## Limites do MVP
-- Não coleta automaticamente catálogo, vendas ou comissão das plataformas.
+## Persistência atual
+
+- Produtos: leitura, criação, edição e exclusão no Supabase.
+- Observações de concorrência: leitura e criação no Supabase.
+- Login: Supabase Auth com e-mail e senha.
+- Isolamento: políticas RLS baseadas em `auth.uid() = user_id`.
+
+As métricas de vídeos atualmente exibidas no cadastro de produto são campos agregados do produto. A interface ainda não oferece CRUD individual para a tabela `video_performance`. Importação de backup JSON para a nuvem também não está habilitada nesta versão.
+
+## Segurança
+
+As tabelas `products`, `competitor_observations` e `video_performance` devem ter RLS ativado e políticas para SELECT, INSERT, UPDATE e DELETE, limitadas ao usuário autenticado. A política deve validar também que `product_id` pertença ao mesmo usuário nas tabelas relacionadas.
+
+## Limites
+
+- Não coleta automaticamente catálogo, vendas ou comissões das plataformas.
 - Não raspa páginas nem acessa áreas privadas.
 - A pesquisa de concorrência é registrada manualmente.
-- A pontuação depende da qualidade dos dados informados.
-- A geração de roteiro é baseada em modelos locais; não chama uma API de IA.
+- A pontuação depende da qualidade dos dados informados e não garante vendas.
+- O gerador de roteiros usa modelos locais; não chama uma API externa de IA.
 - Publicação automática não está implementada.
-
-## Próximas entregas recomendadas
-1. Autenticação e persistência Supabase completa (CRUD).
-2. Importadores CSV específicos para relatórios de cada plataforma.
-3. Conectores oficiais autorizados, se a conta tiver acesso.
-4. Integração de IA para análise de comentários e roteiros.
-5. Relatórios e alertas programados via n8n.
