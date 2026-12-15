@@ -63,30 +63,11 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}.notice{padding:12px;bo
 <section class="section" id="products">
 <div class="layout" style="margin-top:0"><div class="panel"><h2 id="formTitle">Cadastrar produto</h2>
 <form id="productForm"><input type="hidden" id="editId">
-<div class="formgrid">
-<div class="full"><label>Nome do produto *</label><input id="name" required placeholder="Ex.: Bolsa transversal feminina"></div>
-<div><label>Plataforma</label><select id="platform"><option>TikTok Shop</option><option>Shopee Vídeo</option><option>Ambas</option></select></div>
-<div><label>Categoria</label><select id="category"><option>Beleza e cuidados pessoais</option><option>Casa e utilidades</option><option>Moda e acessórios</option></select></div>
-<div class="full"><label>Link do produto</label><input id="url" type="url" placeholder="https://..."></div>
-<div><label>Preço (R$)</label><input id="price" type="number" min="0" step=".01" value="0"></div>
-<div><label>Comissão (%)</label><input id="commissionRate" type="number" min="0" max="100" step=".01" value="0"></div>
-<div><label>Vendas exibidas</label><input id="sales" type="number" min="0" value="0"></div>
-<div><label>Pedidos atribuídos</label><input id="orders" type="number" min="0" value="0"></div>
-<div><label>Visualizações</label><input id="views" type="number" min="0" value="0"></div>
-<div><label>Cliques</label><input id="clicks" type="number" min="0" value="0"></div>
-<div><label>Comissão recebida (R$)</label><input id="earned" type="number" min="0" step=".01" value="0"></div>
-<div><label>Vídeos publicados</label><input id="videos" type="number" min="0" value="0"></div>
-<div><label>Demanda e evolução (0–5)</label><input id="demand" type="number" min="0" max="5" value="3"></div>
-<div><label>Baixa saturação / diferenciação (0–5)</label><input id="competition" type="number" min="0" max="5" value="3"></div>
-<div><label>Comissão e rentabilidade (0–5)</label><input id="profit" type="number" min="0" max="5" value="3"></div>
-<div><label>Avaliações e confiança (0–5)</label><input id="reviews" type="number" min="0" max="5" value="3"></div>
-<div><label>Estoque e entrega (0–5)</label><input id="stock" type="number" min="0" max="5" value="3"></div>
-<div><label>Demonstração visual (0–5)</label><input id="visual" type="number" min="0" max="5" value="3"></div>
-<div><label>Variedade de ganchos (0–5)</label><input id="hooks" type="number" min="0" max="5" value="3"></div>
-<div><label>Atratividade do preço (0–5)</label><input id="offer" type="number" min="0" max="5" value="3"></div>
-<div><label>Compatibilidade plataforma (0–5)</label><input id="fit" type="number" min="0" max="5" value="3"></div>
-<div class="full"><label>Observações / sinais de mercado</label><textarea id="notes" placeholder="Ex.: avaliações positivas, dúvidas recorrentes, tendência recente..."></textarea></div>
-</div><div class="actions"><button class="primary" type="submit">Salvar produto e calcular nota</button><button type="button" class="ghost" id="resetForm">Limpar</button></div></form></div>
+<div class="notice">Comece apenas colando o link. O M.A.P.A. registrará o produto e preparará a análise comparativa entre TikTok Shop e Shopee Vídeo. Dados que ainda não puderem ser obtidos ficarão como pendentes — nenhuma nota será inventada.</div>
+<label for="url">Link do produto *</label>
+<input id="url" type="url" required placeholder="Cole aqui o link da TikTok Shop ou Shopee">
+<p class="muted small">Não é necessário preencher vendas, comissão, visualizações ou cliques nesta etapa. Esses dados serão coletados por fontes disponíveis ou registrados posteriormente.</p>
+<div class="actions"><button class="primary" type="submit">Adicionar para análise</button><button type="button" class="ghost" id="resetForm">Limpar</button></div></form></div>
 <div class="panel"><h2>Produtos cadastrados</h2><div id="productList"></div></div></div>
 </section>
 <section class="section" id="competitors">
@@ -133,9 +114,9 @@ let state={products:[],competitors:[]};
 let supabaseClient=null, currentUser=null, currentScript='';
 const weights={demand:20,competition:15,profit:15,reviews:10,stock:10,visual:10,hooks:10,offer:5,fit:5};
 const $=id=>document.getElementById(id);
-function score(p){return Math.round(Object.entries(weights).reduce((s,[k,w])=>s+(Math.max(0,Math.min(5,Number(p[k]||0)))/5*w),0))}
-function tier(n){return n>=85?'Prioridade máxima':n>=70?'Boa oportunidade':n>=55?'Experimental':'Baixa prioridade'}
-function cls(n){return n>=85?'good':n>=70?'good':n>=55?'mid':'low'}
+function score(p){const values=Object.keys(weights).map(k=>Number(p[k]??0));if(values.every(v=>v===0))return null;return Math.round(Object.entries(weights).reduce((s,[k,w])=>s+(Math.max(0,Math.min(5,Number(p[k]||0)))/5*w),0))}
+function tier(n){if(n===null)return'Aguardando análise';return n>=85?'Prioridade máxima':n>=70?'Boa oportunidade':n>=55?'Experimental':'Baixa prioridade'}
+function cls(n){if(n===null)return'mid';return n>=85?'good':n>=70?'good':n>=55?'mid':'low'}
 function money(n){return Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){
@@ -143,8 +124,8 @@ function render(){
  $('mProducts').textContent=ps.length;$('mHigh').textContent=ps.filter(p=>score(p)>=85).length;
  $('mVideos').textContent=ps.reduce((s,p)=>s+Number(p.videos||0),0);
  $('mCommission').textContent=money(ps.reduce((s,p)=>s+Number(p.earned||0),0));
- $('ranking').innerHTML=ps.length?'<table><thead><tr><th>Produto</th><th>Plataforma</th><th>Nota</th><th>Prioridade</th></tr></thead><tbody>'+ps.slice(0,12).map(p=>'<tr><td><b>'+escapeHtml(p.name)+'</b><div class="muted small">'+escapeHtml(p.category)+'</div></td><td>'+escapeHtml(p.platform)+'</td><td class="score">'+score(p)+'</td><td><span class="pill '+cls(score(p))+'">'+tier(score(p))+'</span></td></tr>').join('')+'</tbody></table>':'<div class="empty">Nenhum produto cadastrado. Comece adicionando seu primeiro produto.</div>';
- $('actionsList').innerHTML=ps.length?ps.slice(0,5).map(p=>'<p><b>'+escapeHtml(p.name)+'</b><br><span class="muted">'+(score(p)>=70?'Preparar teste de conteúdo e registrar resultados.':'Pesquisar demanda, oferta e concorrência antes de produzir.')+'</span></p>').join(''):'Cadastre produtos para receber recomendações.';
+ $('ranking').innerHTML=ps.length?'<table><thead><tr><th>Produto</th><th>Plataforma</th><th>Nota</th><th>Prioridade</th></tr></thead><tbody>'+ps.slice(0,12).map(p=>'<tr><td><b>'+escapeHtml(p.name)+'</b><div class="muted small">'+escapeHtml(p.category||'Categoria pendente')+'</div></td><td>'+escapeHtml(p.platform)+'</td><td class="score">'+(score(p)===null?'—':score(p))+'</td><td><span class="pill '+cls(score(p))+'">'+tier(score(p))+'</span></td></tr>').join('')+'</tbody></table>':'<div class="empty">Nenhum produto cadastrado. Comece adicionando seu primeiro produto.</div>';
+ $('actionsList').innerHTML=ps.length?ps.slice(0,5).map(p=>'<p><b>'+escapeHtml(p.name)+'</b><br><span class="muted">'+(score(p)===null?'Aguardando coleta de dados nas plataformas.':score(p)>=70?'Preparar teste de conteúdo e registrar resultados.':'Pesquisar demanda, oferta e concorrência antes de produzir.')+'</span></p>').join(''):'Cadastre produtos para receber recomendações.';
  $('productList').innerHTML=ps.length?ps.map(p=>'<div class="product" style="padding:12px 0;border-bottom:1px solid var(--line)"><div><strong>'+escapeHtml(p.name)+'</strong><span class="muted small">'+escapeHtml(p.category)+' · '+escapeHtml(p.platform)+' · '+money(p.price)+'</span><div><span class="pill '+cls(score(p))+'">'+score(p)+'/100 · '+tier(score(p))+'</span></div></div><div><button data-edit="'+p.id+'" class="ghost">Editar</button> <button data-del="'+p.id+'" class="danger ghost">×</button></div></div>').join(''):'<div class="empty">Seus produtos aparecerão aqui.</div>';
  const opts=ps.map(p=>'<option value="'+p.id+'">'+escapeHtml(p.name)+'</option>').join('');
  $('compProduct').innerHTML=opts||'<option value="">Cadastre produtos primeiro</option>';$('scriptProduct').innerHTML=opts||'<option value="">Cadastre produtos primeiro</option>';
@@ -168,6 +149,7 @@ function showLogin(message=''){
  $('loginMessage').textContent=message;
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.section').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
+$('formTitle').textContent='Adicionar produto para análise';
 $('loginBtn').onclick=async()=>{
  const url=$('configUrl').value.trim(),key=$('configKey').value.trim(),email=$('loginEmail').value.trim(),password=$('loginPassword').value;
  if(!url||!key||!email||!password){$('loginMessage').textContent='Preencha Project URL, chave pública, e-mail e senha.';return}
@@ -186,10 +168,10 @@ $('loginBtn').onclick=async()=>{
 $('logoutBtn').onclick=async()=>{if(supabaseClient)await supabaseClient.auth.signOut();state={products:[],competitors:[]};currentUser=null;showLogin('Você saiu da plataforma.');};
 $('productForm').onsubmit=async e=>{
  e.preventDefault();if(!supabaseClient||!currentUser)return alert('Entre novamente para salvar.');
- const id=$('editId').value;let p={};
- ['name','platform','category','url','notes'].forEach(k=>p[k]=$(k).value);
- ['price','commissionRate','sales','orders','views','clicks','earned','videos','demand','competition','profit','reviews','stock','visual','hooks','offer','fit'].forEach(k=>p[k]=Number($(k).value||0));
- p.updated_at=new Date().toISOString();
+ const id=$('editId').value,url=$('url').value.trim();
+ let platform='Ambas';
+ try{const host=new URL(url).hostname.toLowerCase();if(host.includes('shopee'))platform='Ambas';else if(host.includes('tiktok'))platform='Ambas';}catch{return alert('Confira o link informado.');}
+ const p={name:'Produto em análise',platform,category:'Não classificada',url,price:0,commissionRate:0,sales:0,orders:0,views:0,clicks:0,earned:0,videos:0,demand:0,competition:0,profit:0,reviews:0,stock:0,visual:0,hooks:0,offer:0,fit:0,notes:'Cadastro rápido. Análise comparativa TikTok Shop x Shopee Vídeo pendente de integração com fontes de dados.',updated_at:new Date().toISOString()};
  try{
   let result;
   if(id)result=await supabaseClient.from('products').update(p).eq('id',id).select().single();
@@ -197,7 +179,7 @@ $('productForm').onsubmit=async e=>{
   if(result.error)throw result.error;
   const ix=state.products.findIndex(x=>x.id===result.data.id);
   if(ix>=0)state.products[ix]=result.data;else state.products.unshift(result.data);
-  render();reset();alert('Produto salvo na nuvem. Nota M.A.P.A.: '+score(result.data)+'/100');
+  render();reset();alert('Link registrado na nuvem. A análise automática comparativa ainda será conectada; por enquanto, a nota fica pendente para não apresentar uma avaliação sem dados.');
  }catch(err){alert('Não foi possível salvar o produto: '+err.message)}
 };
 $('resetForm').onclick=reset;
