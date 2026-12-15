@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M.A.P.A. | Inteligência de Afiliados</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2d;--panel2:#19243b;--line:#293653;--text:#f4f7fb;--muted:#9eabc2;--green:#55d6a0;--blue:#70a7ff;--gold:#f3c969;--red:#ff7c86}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0b1020,#10182a);color:var(--text);font:15px Inter,system-ui,Arial,sans-serif}
+header{padding:24px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:.12em;font-size:20px}.brand span{color:var(--green)}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+main{max-width:1400px;margin:auto;padding:24px clamp(14px,3vw,36px) 60px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.tab,button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:650}.tab.active,button.primary{background:var(--green);color:#082016;border-color:var(--green)}button.ghost{background:transparent}button.danger{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card,.panel{background:rgba(18,26,45,.94);border:1px solid var(--line);border-radius:16px;padding:18px}.metric{font-size:28px;font-weight:850;margin-top:8px}.muted{color:var(--muted)}.small{font-size:12px}.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-top:16px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:0 0 14px}.section{display:none}.section.active{display:block}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:#0c1425;color:var(--text);font:inherit}
+textarea{min-height:76px;resize:vertical}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}
+.score{font-weight:850;color:var(--green)}.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#24344d;color:#cbd8ed;font-size:11px}.pill.good{background:#123b31;color:#83e5bd}.pill.mid{background:#41371e;color:#f5d98b}.pill.low{background:#42242c;color:#ff9aa1}
+.bar{height:7px;background:#26344d;border-radius:10px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--green)}
+.product{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.product strong{display:block}.empty{padding:28px;text-align:center;color:var(--muted)}
+footer{color:var(--muted);font-size:12px;margin-top:24px}.notice{padding:12px;border-radius:10px;background:#1d2b42;color:#c5d7f2;font-size:13px;line-height:1.5;margin-bottom:14px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:520px){.grid,.formgrid{grid-template-columns:1fr}.full{grid-column:auto}header{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">M.A.P.A.<span> /</span> AFILIADOS</div><div class="sub">Método de Análise de Produtos Afiliados · MVP 0.1</div></div><div class="pill" id="dbStatus">Modo local · dados neste dispositivo</div></header>
+<main>
+<nav>
+<button class="tab active" data-tab="overview">Visão geral</button><button class="tab" data-tab="products">Produtos</button><button class="tab" data-tab="competitors">Concorrência</button><button class="tab" data-tab="scripts">Roteiros IA</button><button class="tab" data-tab="settings">Dados e conexão</button>
+</nav>
+<section class="section active" id="overview">
+<h1>Radar de oportunidades</h1><p class="muted">Cadastre produtos, avalie oportunidades e priorize sua produção de conteúdo.</p>
+<div class="grid" style="margin-top:18px">
+<div class="card"><div class="muted small">Produtos cadastrados</div><div class="metric" id="mProducts">0</div></div>
+<div class="card"><div class="muted small">Prioridade alta (85+)</div><div class="metric" id="mHigh">0</div></div>
+<div class="card"><div class="muted small">Vídeos registrados</div><div class="metric" id="mVideos">0</div></div>
+<div class="card"><div class="muted small">Comissão registrada</div><div class="metric" id="mCommission">R$ 0,00</div></div>
+</div>
+<div class="layout"><div class="panel"><h2>Ranking M.A.P.A.</h2><div id="ranking"></div></div><div class="panel"><h2>Próximas ações</h2><div id="actionsList" class="muted small">Cadastre produtos para receber recomendações.</div></div></div>
+</section>
+<section class="section" id="products">
+<div class="layout" style="margin-top:0"><div class="panel"><h2 id="formTitle">Cadastrar produto</h2>
+<form id="productForm"><input type="hidden" id="editId">
+<div class="formgrid">
+<div class="full"><label>Nome do produto *</label><input id="name" required placeholder="Ex.: Bolsa transversal feminina"></div>
+<div><label>Plataforma</label><select id="platform"><option>TikTok Shop</option><option>Shopee Vídeo</option><option>Ambas</option></select></div>
+<div><label>Categoria</label><select id="category"><option>Beleza e cuidados pessoais</option><option>Casa e utilidades</option><option>Moda e acessórios</option></select></div>
+<div class="full"><label>Link do produto</label><input id="url" type="url" placeholder="https://..."></div>
+<div><label>Preço (R$)</label><input id="price" type="number" min="0" step=".01" value="0"></div>
+<div><label>Comissão (%)</label><input id="commissionRate" type="number" min="0" max="100" step=".01" value="0"></div>
+<div><label>Vendas exibidas</label><input id="sales" type="number" min="0" value="0"></div>
+<div><label>Pedidos atribuídos</label><input id="orders" type="number" min="0" value="0"></div>
+<div><label>Visualizações</label><input id="views" type="number" min="0" value="0"></div>
+<div><label>Cliques</label><input id="clicks" type="number" min="0" value="0"></div>
+<div><label>Comissão recebida (R$)</label><input id="earned" type="number" min="0" step=".01" value="0"></div>
+<div><label>Vídeos publicados</label><input id="videos" type="number" min="0" value="0"></div>
+<div><label>Demanda e evolução (0–5)</label><input id="demand" type="number" min="0" max="5" value="3"></div>
+<div><label>Baixa saturação / diferenciação (0–5)</label><input id="competition" type="number" min="0" max="5" value="3"></div>
+<div><label>Comissão e rentabilidade (0–5)</label><input id="profit" type="number" min="0" max="5" value="3"></div>
+<div><label>Avaliações e confiança (0–5)</label><input id="reviews" type="number" min="0" max="5" value="3"></div>
+<div><label>Estoque e entrega (0–5)</label><input id="stock" type="number" min="0" max="5" value="3"></div>
+<div><label>Demonstração visual (0–5)</label><input id="visual" type="number" min="0" max="5" value="3"></div>
+<div><label>Variedade de ganchos (0–5)</label><input id="hooks" type="number" min="0" max="5" value="3"></div>
+<div><label>Atratividade do preço (0–5)</label><input id="offer" type="number" min="0" max="5" value="3"></div>
+<div><label>Compatibilidade plataforma (0–5)</label><input id="fit" type="number" min="0" max="5" value="3"></div>
+<div class="full"><label>Observações / sinais de mercado</label><textarea id="notes" placeholder="Ex.: avaliações positivas, dúvidas recorrentes, tendência recente..."></textarea></div>
+</div><div class="actions"><button class="primary" type="submit">Salvar produto e calcular nota</button><button type="button" class="ghost" id="resetForm">Limpar</button></div></form></div>
+<div class="panel"><h2>Produtos cadastrados</h2><div id="productList"></div></div></div>
+</section>
+<section class="section" id="competitors">
+<div class="layout" style="margin-top:0"><div class="panel"><h2>Registrar concorrente / vídeo</h2><form id="compForm">
+<label>Produto relacionado</label><select id="compProduct"></select>
+<label>Plataforma</label><select id="compPlatform"><option>TikTok Shop</option><option>Shopee Vídeo</option></select>
+<label>Link do vídeo/perfil</label><input id="compUrl" type="url" placeholder="https://...">
+<label>Visualizações (se visíveis)</label><input id="compViews" type="number" min="0" value="0">
+<label>Gancho observado</label><textarea id="compHook" placeholder="O que é dito/mostrado nos primeiros segundos?"></textarea>
+<label>Formato / demonstração</label><textarea id="compFormat" placeholder="Unboxing, teste, comparação, antes/depois..."></textarea>
+<label>Dúvidas e comentários recorrentes</label><textarea id="compComments" placeholder="Ex.: cabe celular grande? material é resistente?"></textarea>
+<button class="primary" type="submit">Salvar análise</button></form></div>
+<div class="panel"><h2>Biblioteca de concorrência</h2><div id="compList"></div></div></div>
+</section>
+<section class="section" id="scripts">
+<div class="layout" style="margin-top:0"><div class="panel"><h2>Gerador de roteiros</h2>
+<label>Produto</label><select id="scriptProduct"></select>
+<label>Objetivo do vídeo</label><select id="scriptAngle"><option value="problem">Problema cotidiano</option><option value="demo">Demonstração visual</option><option value="curiosity">Curiosidade</option><option value="comparison">Comparação / critérios de escolha</option><option value="offer">Oferta e custo-benefício</option><option value="objection">Quebra de objeção</option></select>
+<label>Formato</label><select id="scriptFormat"><option>Híbrido (imagem real + IA + edição)</option><option>Demonstração real</option><option>Criativo com IA</option></select>
+<label>Duração</label><select id="scriptDuration"><option>15 segundos</option><option selected>20 segundos</option><option>30 segundos</option></select>
+<button class="primary" id="generateScript" type="button">Gerar roteiro</button></div>
+<div class="panel"><h2>Roteiro sugerido</h2><div id="scriptOutput" class="muted">Selecione um produto e gere uma estrutura de vídeo.</div><div class="actions"><button id="copyScript" type="button">Copiar roteiro</button></div></div></div>
+</section>
+<section class="section" id="settings">
+<div class="panel"><h2>Importação e exportação</h2><div class="notice">O MVP funciona imediatamente em modo local, guardando os dados neste navegador. Exporte backups regularmente. Para banco compartilhado e sincronização entre dispositivos, configure o Supabase usando o arquivo <b>supabase_schema.sql</b> incluído no projeto.</div>
+<div class="actions"><button class="primary" id="exportCsv">Exportar produtos CSV</button><button id="exportJson">Backup JSON</button><label style="margin:0"><input type="file" id="importJson" accept=".json,application/json" style="max-width:230px"></label></div>
+<hr style="border-color:var(--line);margin:22px 0">
+<h2>Conexão Supabase (opcional)</h2>
+<label>Project URL</label><input id="sbUrl" placeholder="https://SEU-PROJETO.supabase.co">
+<label>Anon/public key</label><input id="sbKey" placeholder="Chave pública anon/publishable">
+<div class="actions"><button class="primary" id="connectSb">Conectar e sincronizar</button><button class="ghost" id="disconnectSb">Desconectar</button></div>
+<p class="muted small">Nunca coloque service_role key, senha ou segredo privado no navegador. Configure RLS antes de usar dados reais. A conexão exige carregar a biblioteca Supabase pela internet.</p>
+<div id="connectionMsg" class="small muted"></div>
+</div>
+</section>
+<footer>M.A.P.A. MVP 0.1 · Ferramenta de apoio à decisão. Notas dependem dos dados inseridos e não garantem vendas. Respeite os termos das plataformas e utilize integrações autorizadas.</footer>
+</main>
+<script>
+const KEY='mapa_mvp_v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'{"products":[],"competitors":[]}');
+let supabaseClient=null, currentScript='';
+const weights={demand:20,competition:15,profit:15,reviews:10,stock:10,visual:10,hooks:10,offer:5,fit:5};
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function score(p){return Math.round(Object.entries(weights).reduce((s,[k,w])=>s+(Math.max(0,Math.min(5,Number(p[k]||0)))/5*w),0))}
+function tier(n){return n>=85?'Prioridade máxima':n>=70?'Boa oportunidade':n>=55?'Experimental':'Baixa prioridade'}
+function cls(n){return n>=85?'good':n>=70?'good':n>=55?'mid':'low'}
+function money(n){return Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const ps=[...state.products].sort((a,b)=>score(b)-score(a));
+ $('mProducts').textContent=ps.length;$('mHigh').textContent=ps.filter(p=>score(p)>=85).length;
+ $('mVideos').textContent=ps.reduce((s,p)=>s+Number(p.videos||0),0);
+ $('mCommission').textContent=money(ps.reduce((s,p)=>s+Number(p.earned||0),0));
+ $('ranking').innerHTML=ps.length?'<table><thead><tr><th>Produto</th><th>Plataforma</th><th>Nota</th><th>Prioridade</th></tr></thead><tbody>'+ps.slice(0,12).map(p=>`<tr><td><b>${escapeHtml(p.name)}</b><div class="muted small">${escapeHtml(p.category)}</div></td><td>${escapeHtml(p.platform)}</td><td class="score">${score(p)}</td><td><span class="pill ${cls(score(p))}">${tier(score(p))}</span></td></tr>`).join('')+'</tbody></table>':'<div class="empty">Nenhum produto cadastrado. Comece adicionando seu primeiro produto.</div>';
+ $('actionsList').innerHTML=ps.length?ps.slice(0,5).map(p=>`<p><b>${escapeHtml(p.name)}</b><br><span class="muted">${score(p)>=70?'Preparar teste de conteúdo e registrar resultados.':'Pesquisar demanda, oferta e concorrência antes de produzir.'}</span></p>`).join(''):'Cadastre produtos para receber recomendações.';
+ $('productList').innerHTML=ps.length?ps.map(p=>`<div class="product" style="padding:12px 0;border-bottom:1px solid var(--line)"><div><strong>${escapeHtml(p.name)}</strong><span class="muted small">${escapeHtml(p.category)} · ${escapeHtml(p.platform)} · ${money(p.price)}</span><div><span class="pill ${cls(score(p))}">${score(p)}/100 · ${tier(score(p))}</span></div></div><div><button data-edit="${p.id}" class="ghost">Editar</button> <button data-del="${p.id}" class="danger ghost">×</button></div></div>`).join(''):'<div class="empty">Seus produtos aparecerão aqui.</div>';
+ const opts=ps.map(p=>`<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+ $('compProduct').innerHTML=opts||'<option value="">Cadastre produtos primeiro</option>';$('scriptProduct').innerHTML=opts||'<option value="">Cadastre produtos primeiro</option>';
+ $('compList').innerHTML=state.competitors.length?[...state.competitors].reverse().map(c=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>${escapeHtml((state.products.find(p=>p.id===c.productId)||{}).name||'Produto removido')}</b><div class="muted small">${escapeHtml(c.platform)} · ${Number(c.views||0).toLocaleString('pt-BR')} visualizações</div><p>${escapeHtml(c.hook)}</p><div class="muted small">${escapeHtml(c.format)} ${c.comments?' · '+escapeHtml(c.comments):''}</div>${c.url?`<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" style="color:var(--blue)">Abrir referência</a>`:''}</div>`).join(''):'<div class="empty">Registre vídeos concorrentes para construir seu histórico.</div>';
+}
+function reset(){ $('productForm').reset();$('editId').value='';$('formTitle').textContent='Cadastrar produto';}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.section').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(''+b.dataset.tab).classList.add('active')});
+$('productForm').onsubmit=e=>{e.preventDefault();const id=$('editId').value||crypto.randomUUID();let p={id};['name','platform','category','url','notes'].forEach(k=>p[k]=$(k).value);['price','commissionRate','sales','orders','views','clicks','earned','videos','demand','competition','profit','reviews','stock','visual','hooks','offer','fit'].forEach(k=>p[k]=Number($(k).value||0));p.updatedAt=new Date().toISOString();const i=state.products.findIndex(x=>x.id===id);if(i>=0)state.products[i]=p;else{p.createdAt=p.updatedAt;state.products.push(p)}save();reset();alert('Produto salvo. Nota M.A.P.A.: '+score(p)+'/100')};
+$('resetForm').onclick=reset;
+$('productList').onclick=e=>{let id=e.target.dataset.edit||e.target.dataset.del;if(!id)return;let p=state.products.find(x=>x.id===id);if(e.target.dataset.del){if(confirm('Excluir este produto?')){state.products=state.products.filter(x=>x.id!==id);save()}return}document.querySelector('[data-tab="products"]').click();$('formTitle').textContent='Editar produto';$('editId').value=p.id;Object.keys(p).forEach(k=>{if($(k))$(k).value=p[k]})};
+$('compForm').onsubmit=e=>{e.preventDefault();if(!$('compProduct').value)return alert('Cadastre um produto primeiro.');state.competitors.push({id:crypto.randomUUID(),productId:$('compProduct').value,platform:$('compPlatform').value,url:$('compUrl').value,views:Number($('compViews').value||0),hook:$('compHook').value,format:$('compFormat').value,comments:$('compComments').value,createdAt:new Date().toISOString()});save();e.target.reset();alert('Análise de concorrência registrada.')};
+function makeScript(p,angle,format,duration){let opening={problem:`"Você também passa por essa situação? Veja uma alternativa que pode ajudar."`,demo:`"Olha esse detalhe do ${p.name} que vale conhecer antes de comprar."`,curiosity:`"Tem um detalhe nesse produto que merece sua atenção."`,comparison:`"Antes de escolher ${p.name}, confira estes pontos."`,offer:`"Se você está pesquisando ${p.name}, vale conferir as condições atuais."`,objection:`"Está em dúvida se ${p.name} atende ao que você precisa? Vamos olhar os detalhes."`}[angle];let benefit=p.notes||'Mostre as características verificáveis, dimensões, materiais e modo de uso informados pelo vendedor.';return `PRODUTO: ${p.name}\nPLATAFORMA: ${p.platform}\nFORMATO: ${format}\nDURAÇÃO: ${duration}\n\n0–3s | GANCHO\n${opening}\n\n3–8s | APRESENTAÇÃO\nMostre o produto inteiro e aproxime a câmera dos detalhes relevantes.\n\n8–15s | DEMONSTRAÇÃO\nDemonstre uma característica real. ${benefit}\n\n15–20s | BENEFÍCIO\nExplique para quem essa característica pode ser útil, sem prometer resultados não comprovados.\n\nFINAL | CTA\n"Confira o produto no link e veja preço, avaliações e condições disponíveis."\n\nDIREÇÃO CRIATIVA\n${format}. Use imagens fiéis ao produto, legendas grandes, cortes objetivos e áudio/narração claros. Identifique conteúdo sintético quando exigido pela plataforma.`}
+$('generateScript').onclick=()=>{let p=state.products.find(x=>x.id===$('scriptProduct').value);if(!p)return alert('Cadastre um produto primeiro.');currentScript=makeScript(p,$('scriptAngle').value,$('scriptFormat').value,$('scriptDuration').value);$('scriptOutput').innerHTML='<pre style="white-space:pre-wrap;font:13px/1.6 inherit;color:var(--text)">'+escapeHtml(currentScript)+'</pre>'};
+$('copyScript').onclick=()=>{if(!currentScript)return; navigator.clipboard.writeText(currentScript).then(()=>alert('Roteiro copiado.')).catch(()=>alert('Selecione e copie o roteiro.'))};
+function download(name,content,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$('exportJson').onclick=()=>download('mapa-backup.json',JSON.stringify(state,null,2),'application/json');
+$('exportCsv').onclick=()=>{let fields=['name','platform','category','url','price','commissionRate','sales','orders','views','clicks','earned','videos','demand','competition','profit','reviews','stock','visual','hooks','offer','fit','notes'];let rows=[fields.join(';'),...state.products.map(p=>fields.map(k=>'"'+String(p[k]??'').replace(/"/g,'""')+'"').join(';'))];download('mapa-produtos.csv','\ufeff'+rows.join('\n'),'text/csv;charset=utf-8')};
+$('importJson').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.products))throw Error();state=data;save();alert('Backup importado.')}catch{alert('Arquivo JSON inválido.')}};
+$('connectSb').onclick=async()=>{let url=$('sbUrl').value.trim(),key=$('sbKey').value.trim();if(!url||!key)return alert('Informe Project URL e chave pública.');if(!window.supabase){let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=()=>connect(url,key);document.head.appendChild(s)}else connect(url,key)};
+async function connect(url,key){try{supabaseClient=window.supabase.createClient(url,key);let {error}=await supabaseClient.from('products').select('id').limit(1);if(error)throw error;let {data,error:err}=await supabaseClient.from('products').select('*');if(err)throw err;state.products=data.map(x=>({...x,id:x.id}));save();$('dbStatus').textContent='Supabase conectado';$('connectionMsg').textContent='Conectado. Produtos sincronizados do banco.'}catch(e){$('connectionMsg').textContent='Falha na conexão: '+e.message+' · Confira o SQL e as políticas RLS.'}}
+$('disconnectSb').onclick=()=>{supabaseClient=null;$('dbStatus').textContent='Modo local · dados neste dispositivo';$('connectionMsg').textContent='Conexão desativada.'};
+render();
+</script>
+</body></html>
+# M.A.P.A. Afiliados — MVP 0.1
+
+## O que já funciona
+- Cadastro e edição de produtos.
+- Pontuação M.A.P.A. ponderada de 0 a 100.
+- Ranking automático e classificação de prioridade.
+- Registro de observações de concorrência (link, views, gancho, formato e comentários).
+- Gerador inicial de roteiros por produto, objetivo e formato.
+- Métricas de vídeos e comissões registradas no cadastro.
+- Exportação CSV e backup/importação JSON.
+- Modo local funcional no navegador.
+- Arquivo SQL inicial para Supabase.
+
+## Como abrir
+1. Extraia o ZIP.
+2. Abra `index.html` em um navegador moderno.
+3. Cadastre os produtos e use as abas.
+
+Os dados locais ficam no armazenamento do navegador. Faça backups em `Dados e conexão`.
+
+## Banco de dados Supabase
+1. Crie um projeto Supabase.
+2. Execute `supabase_schema.sql` no SQL Editor.
+3. Configure autenticação e políticas RLS seguras.
+4. Insira a Project URL e a chave pública anon/publishable na tela `Dados e conexão`.
+
+**Importante:** a conexão Supabase desta versão é um esqueleto inicial de leitura/sincronização e requer ajuste do esquema de autenticação/RLS para produção. Não use service_role no navegador. A persistência de escrita em nuvem e sincronização multiusuário ainda precisam ser concluídas e testadas.
+
+## Limites do MVP
+- Não coleta automaticamente catálogo, vendas ou comissão das plataformas.
+- Não raspa páginas nem acessa áreas privadas.
+- A pesquisa de concorrência é registrada manualmente.
+- A pontuação depende da qualidade dos dados informados.
+- A geração de roteiro é baseada em modelos locais; não chama uma API de IA.
+- Publicação automática não está implementada.
+
+## Próximas entregas recomendadas
+1. Autenticação e persistência Supabase completa (CRUD).
+2. Importadores CSV específicos para relatórios de cada plataforma.
+3. Conectores oficiais autorizados, se a conta tiver acesso.
+4. Integração de IA para análise de comentários e roteiros.
+5. Relatórios e alertas programados via n8n.
+
+-- M.A.P.A. Afiliados — Supabase schema inicial
+-- Execute no SQL Editor do seu projeto Supabase.
+-- Para uso multiusuário, implemente autenticação e políticas por user_id antes de inserir dados reais.
+
+create extension if not exists pgcrypto;
+
+create table if not exists public.products (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  platform text not null default 'Ambas',
+  category text not null,
+  url text,
+  price numeric(12,2) default 0,
+  "commissionRate" numeric(8,3) default 0,
+  sales bigint default 0,
+  orders bigint default 0,
+  views bigint default 0,
+  clicks bigint default 0,
+  earned numeric(12,2) default 0,
+  videos integer default 0,
+  demand integer default 3 check (demand between 0 and 5),
+  competition integer default 3 check (competition between 0 and 5),
+  profit integer default 3 check (profit between 0 and 5),
+  reviews integer default 3 check (reviews between 0 and 5),
+  stock integer default 3 check (stock between 0 and 5),
+  visual integer default 3 check (visual between 0 and 5),
+  hooks integer default 3 check (hooks between 0 and 5),
+  offer integer default 3 check (offer between 0 and 5),
+  fit integer default 3 check (fit between 0 and 5),
+  notes text,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+create table if not exists public.competitor_observations (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid references public.products(id) on delete cascade,
+  platform text not null,
+  url text,
+  views bigint default 0,
+  hook text,
+  format text,
+  comments text,
+  created_at timestamptz default now()
+);
+
+create table if not exists public.video_performance (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid references public.products(id) on delete cascade,
+  platform text not null,
+  published_at timestamptz,
+  video_url text,
+  views bigint default 0,
+  clicks bigint default 0,
+  orders bigint default 0,
+  commission numeric(12,2) default 0,
+  hook_type text,
+  notes text,
+  created_at timestamptz default now()
+);
+
+-- MVP single-user / private project setup:
+-- Não habilite acesso público irrestrito. Antes de conectar pela chave anon,
+-- configure Supabase Auth e políticas RLS por usuário.
+alter table public.products enable row level security;
+alter table public.competitor_observations enable row level security;
+alter table public.video_performance enable row level security;
+
+-- Exemplo de políticas para usuários autenticados: adicione user_id nas tabelas
+-- e use auth.uid() nas policies antes de habilitar o acesso multiusuário.
